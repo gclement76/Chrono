@@ -8,7 +8,8 @@
     "telephone": "vite --host",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "cartes": "node scripts/verifier-cartes.mjs"
   },
   "devDependencies": {
     "typescript": "^7.1.2",
