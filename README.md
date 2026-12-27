@@ -2,7 +2,9 @@
 
 Un jeu de culture générale en français : place chaque carte (événement, invention, œuvre) au bon endroit sur une frise chronologique, sans connaître sa date.
 
-**État : en construction.** Les trois modes sont jouables avec 100 cartes, 20 par thème. Il reste à rendre le jeu installable et à le mettre en ligne.
+**Jouer : https://gclement76.github.io/Chrono/**
+
+100 cartes, 20 par thème. Le jeu s'installe sur l'écran d'accueil du téléphone et marche hors ligne.
 
 ## Règles
 
@@ -33,6 +35,10 @@ Il faut [Node.js](https://nodejs.org/) (version LTS).
 | `npm run cartes` | Contrôle le fichier des cartes : champs manquants, doublons, années invalides |
 | `npm run build` | Prépare la version à publier dans `dist/` |
 
+## Mise en ligne
+
+Chaque `git push` sur `main` contrôle les cartes, lance les tests, puis publie le jeu sur GitHub Pages. Si une étape échoue, la version en ligne ne change pas.
+
 ## Organisation
 
 - `src/donnees/cartes.json` : les cartes, séparées du code
@@ -41,6 +47,8 @@ Il faut [Node.js](https://nodejs.org/) (version LTS).
 - `src/progression.ts` et `src/stockage.ts` : les statistiques et la sauvegarde
 - `src/ecrans/` : l'affichage
 - `scripts/` : le contrôle du fichier des cartes
+- `scripts/service-worker.js` : le mode hors ligne
 - `tests/` : les tests automatisés
+- `.github/workflows/publier.yml` : la mise en ligne automatique
 
 Les dates et anecdotes ont été vérifiées sur Wikipédia et Wikidata. Chaque carte contient le lien vers sa source.
