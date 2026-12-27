@@ -156,3 +156,10 @@ document.addEventListener('visibilitychange', () => {
 
 document.documentElement.dataset.apparence = sauvegarde.apparence;
 accueil();
+
+// Jeu hors ligne : seulement sur le site publié, pour ne pas gêner le développement.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {
+    // Sans lui, le jeu marche quand même, mais il faut une connexion.
+  });
+}
