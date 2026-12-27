@@ -1,0 +1,10 @@
+# Dépendances et fichiers générés
+node_modules/
+dist/
+*.local
+*.log
+
+# Notes personnelles : seul le README part sur GitHub
+*.md
+!/README.md
+.claude/
