@@ -1,7 +1,7 @@
 // Petit raccourci pour créer des éléments HTML.
 // Les textes passent par « textContent », jamais par du HTML brut : c'est plus sûr.
 
-type Enfant = Node | string | null | false;
+type Enfant = Node | string | null | undefined | false;
 
 export function el<K extends keyof HTMLElementTagNameMap>(
   balise: K,

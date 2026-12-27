@@ -1,19 +1,23 @@
 // Écran de jeu : la frise défile, la carte à placer reste visible en bas.
 import { el } from '../dom';
 import { formaterAnnee } from '../frise';
-import { estTerminee, jouer, VIES_DEPART, type Partie, type Resultat } from '../partie';
-import { THEMES, type Carte } from '../types';
+import { estTerminee, jouer, SANS_LIMITE, VIES_DEPART, type Partie, type Resultat } from '../partie';
+import { THEMES } from '../types';
+import { carteDatee } from './frise';
 
 interface Actions {
   quitter: () => void;
-  scoreChange: (score: number) => void;
+  /** Appelée après chaque placement, pour tout enregistrer aussitôt. */
+  repondre: (resultat: Resultat) => void;
   terminer: (partie: Partie) => void;
 }
 
 export function afficherPartie(app: HTMLElement, depart: Partie, actions: Actions): void {
   let partie = depart;
+  const avecVies = depart.vies !== SANS_LIMITE;
+  const total = depart.reponses.length + depart.pioche.length;
 
-  const vies = el('span', { class: 'vies', role: 'img' });
+  const etat = avecVies ? el('span', { class: 'vies', role: 'img' }) : el('span');
   const score = el('span', { class: 'score' });
   const frise = el('ol', { class: 'frise', 'aria-label': 'Frise chronologique' });
   const panneau = el('section', { class: 'panneau', 'aria-live': 'polite' });
@@ -34,9 +38,13 @@ export function afficherPartie(app: HTMLElement, depart: Partie, actions: Action
     },
   }, 'Quitter');
 
-  function afficherEntete(): void {
-    vies.textContent = '♥'.repeat(partie.vies) + '♡'.repeat(VIES_DEPART - partie.vies);
-    vies.setAttribute('aria-label', `Vies restantes : ${partie.vies} sur ${VIES_DEPART}`);
+  function afficherEntete(recul = 0): void {
+    if (avecVies) {
+      etat.textContent = '♥'.repeat(partie.vies) + '♡'.repeat(VIES_DEPART - partie.vies);
+      etat.setAttribute('aria-label', `Vies restantes : ${partie.vies} sur ${VIES_DEPART}`);
+    } else {
+      etat.textContent = `Carte ${partie.reponses.length + 1 - recul} sur ${total}`;
+    }
     score.textContent = `Score ${partie.score}`;
   }
 
@@ -46,7 +54,7 @@ export function afficherPartie(app: HTMLElement, depart: Partie, actions: Action
     for (let i = 0; i <= partie.frise.length; i++) {
       if (!resultat) elements.push(emplacement(i));
       const carte = partie.frise[i];
-      if (carte) elements.push(carteDatee(carte, resultat?.emplacement === i ? resultat : undefined));
+      if (carte) elements.push(carteDatee(carte, resultat?.emplacement !== i ? '' : resultat.juste ? 'juste' : 'fausse'));
     }
     frise.replaceChildren(...elements);
   }
@@ -63,16 +71,6 @@ export function afficherPartie(app: HTMLElement, depart: Partie, actions: Action
     return el('li', { class: 'emplacement' }, el('button', { 'aria-label': description, click: () => placer(index) }, texte));
   }
 
-  function carteDatee(carte: Carte, resultat?: Resultat): HTMLElement {
-    const etat = resultat ? (resultat.juste ? ' juste' : ' fausse') : '';
-    return el(
-      'li',
-      { class: `carte-datee${etat}`, 'data-theme': carte.theme },
-      el('span', { class: 'annee' }, formaterAnnee(carte.annee)),
-      el('span', { class: 'titre' }, carte.titre),
-    );
-  }
-
   function afficherCarteEnCours(): void {
     const carte = partie.pioche[0];
     panneau.className = 'panneau';
@@ -80,7 +78,7 @@ export function afficherPartie(app: HTMLElement, depart: Partie, actions: Action
     panneau.replaceChildren(
       el('p', { class: 'theme' }, `${THEMES[carte.theme].emoji} ${THEMES[carte.theme].nom}`),
       el('h2', {}, carte.titre),
-      el('p', { class: 'discret' }, `Touche son emplacement sur la frise. Cartes restantes : ${partie.pioche.length}`),
+      el('p', { class: 'discret' }, avecVies ? `Touche son emplacement sur la frise. Cartes restantes : ${partie.pioche.length}` : 'Touche son emplacement sur la frise.'),
     );
   }
 
@@ -94,7 +92,7 @@ export function afficherPartie(app: HTMLElement, depart: Partie, actions: Action
     panneau.className = `panneau ${juste ? 'juste' : 'fausse'}`;
     panneau.dataset.theme = carte.theme;
     panneau.replaceChildren(
-      el('p', { class: 'verdict' }, juste ? '✓ Bien placée' : '✗ Mal placée, une vie en moins'),
+      el('p', { class: 'verdict' }, juste ? '✓ Bien placée' : avecVies ? '✗ Mal placée, une vie en moins' : '✗ Mal placée'),
       el('h2', {}, el('span', { class: 'annee' }, formaterAnnee(carte.annee)), ` ${carte.titre}`),
       el('p', {}, carte.anecdote, ' ', el('a', { href: carte.source, target: '_blank', rel: 'noopener' }, 'Source')),
       suite,
@@ -105,8 +103,9 @@ export function afficherPartie(app: HTMLElement, depart: Partie, actions: Action
   function placer(index: number): void {
     const resultat = jouer(partie, index);
     partie = resultat.partie;
-    actions.scoreChange(partie.score);
-    afficherEntete();
+    actions.repondre(resultat);
+    // Le numéro de la carte ne change qu'à la carte suivante ; les vies et le score, tout de suite.
+    afficherEntete(avecVies ? 0 : 1);
     afficherFrise(resultat);
     afficherReponse(resultat);
     frise.querySelector('.juste, .fausse')?.scrollIntoView({ block: 'center' });
@@ -115,13 +114,14 @@ export function afficherPartie(app: HTMLElement, depart: Partie, actions: Action
   function carteSuivante(): void {
     // On garde à l'écran la zone de la dernière carte posée.
     const index = [...frise.children].findIndex((li) => li.matches('.juste, .fausse'));
+    afficherEntete();
     afficherFrise();
     afficherCarteEnCours();
     frise.querySelectorAll('.carte-datee')[index]?.scrollIntoView({ block: 'center' });
   }
 
   app.replaceChildren(
-    el('div', { class: 'ecran jeu' }, el('header', { class: 'entete' }, quitter, vies, score), frise, panneau),
+    el('div', { class: 'ecran jeu' }, el('header', { class: 'entete' }, quitter, etat, score), frise, panneau),
   );
   afficherEntete();
   afficherFrise();

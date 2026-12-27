@@ -8,6 +8,9 @@
   --trait: light-dark(#c9c9d1, #4b4b54);
   --juste: light-dark(#047857, #34d399);
   --fausse: light-dark(#be123c, #fb7185);
+  /* Jauges : une seule couleur, et sa version pâle pour la piste */
+  --jauge: light-dark(#0e7490, #22d3ee);
+  --jauge-piste: light-dark(#cfe6ec, #164e5c);
   --accent: var(--trait);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-size: 1.0625rem;
@@ -60,7 +63,11 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 }
 
 /* --- Accueil et fin --- */
-.accueil, .fin { display: grid; gap: 1.25rem; }
+.accueil, .fin, .stats { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.ligne { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.bloc { display: grid; gap: 0.75rem; padding: 1rem; border-radius: 16px; background: var(--surface); }
+.bloc button:not(.principal) { background: none; }
+.serie { margin-top: 0.5rem; font-weight: 650; }
 h1 { font-size: 2.5rem; line-height: 1.1; letter-spacing: -0.03em; }
 .accueil h1 { margin-bottom: 0.4rem; }
 .record strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
@@ -72,17 +79,47 @@ legend { padding: 0; margin-bottom: 0.5rem; font-weight: 650; }
   gap: 0.75rem;
   min-height: 48px;
   padding: 0 0.9rem;
-  margin-bottom: 0.5rem;
+  margin-top: 0.5rem;
   border-radius: 12px;
-  background: var(--surface);
+  background: var(--fond);
   cursor: pointer;
 }
 input { accent-color: light-dark(#18181b, #22d3ee); }
 .choix-theme input { width: 1.25rem; height: 1.25rem; margin: 0; }
-.lancer { display: grid; gap: 0.5rem; }
 .apparence label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 48px; margin-right: 1.25rem; }
 .score-final strong { font-size: 3rem; line-height: 1; }
 .boutons { display: grid; grid-template-columns: 2fr 1fr; gap: 0.75rem; }
+.boutons > :only-child { grid-column: 1 / -1; }
+.deux-boutons { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.partage { display: grid; gap: 0.75rem; }
+textarea {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--trait);
+  border-radius: 12px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-size: 0.9375rem;
+  resize: none;
+  field-sizing: content;
+}
+
+/* --- Statistiques --- */
+.stats h1 { font-size: 1.9rem; }
+.chiffres { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 0; }
+.chiffres > div { display: flex; flex-direction: column; justify-content: space-between; padding: 0.9rem 1rem; border-radius: 16px; background: var(--surface); }
+.chiffres dt { color: var(--texte-doux); font-size: 0.9375rem; }
+.chiffres dd { margin: 0; font-size: 1.75rem; font-weight: 700; }
+.jauge { display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 0.75rem; }
+.jauge .valeur { font-weight: 650; font-variant-numeric: tabular-nums; }
+.jauge .piste, .jauge .discret { grid-column: 1 / -1; }
+.jauge .piste { height: 8px; border-radius: 4px; background: var(--jauge-piste); overflow: hidden; }
+.jauge .piste span { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--jauge); }
+.ratees { display: grid; gap: 0.6rem; margin: 0; padding-left: 1.4rem; }
+.ratees .discret { display: block; }
+.etat-import { display: grid; gap: 0.75rem; }
+.etat-import:empty { display: none; }
 
 /* --- Écran de jeu : la frise défile entre l'en-tête et le panneau --- */
 .jeu {
