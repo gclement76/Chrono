@@ -35,9 +35,14 @@ self.addEventListener('fetch', (evenement) => {
   evenement.respondWith(request.mode === 'navigate' ? page(request) : fichier(request));
 });
 
+/** Cherche une copie. « ignoreVary » : nos fichiers sont les mêmes pour tous, quels que soient les en-têtes. */
+async function chercher(demande) {
+  return (await caches.open(CACHE)).match(demande, { ignoreVary: true });
+}
+
 /** La page : version en ligne d'abord, pour avoir les mises à jour ; sinon, la copie gardée. */
 async function page(request) {
-  const copie = await (await caches.open(CACHE)).match(ACCUEIL);
+  const copie = await chercher(ACCUEIL);
   if (!copie) return fetch(request);
   // Réseau absent, en erreur ou trop lent : on affiche la copie.
   const enLigne = fetch(request).then((reponse) => (reponse.ok ? reponse : copie), () => copie);
@@ -47,5 +52,5 @@ async function page(request) {
 
 /** Les autres fichiers : la copie d'abord. Leur nom change à chaque version, elle est donc toujours juste. */
 async function fichier(request) {
-  return (await (await caches.open(CACHE)).match(request)) ?? fetch(request);
+  return (await chercher(request)) ?? fetch(request);
 }
